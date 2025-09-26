@@ -1,0 +1,112 @@
+
+:root{
+  --red: #d83b2e;
+  --muted: #f8eef0;
+  --text: #222;
+  --nav-gray: #f7f7f7;
+  --container: 1100px;
+  --radius: 8px;
+  --shadow: 0 6px 18px rgba(0,0,0,0.08);
+  --card-border: rgba(0,0,0,0.06);
+}
+
+*{box-sizing:border-box}
+body{
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  color:var(--text);
+  margin:0;
+  background:#fff;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* header / nav */
+.container{max-width:var(--container);margin:0 auto;padding:0 18px}
+.site-header{background:#fff;border-bottom:1px solid #eee}
+.header-inner{display:flex;align-items:center;gap:18px;padding:14px 0}
+.logo{font-weight:800;color:#1a6aa8;font-size:20px}
+.logo span{color:#f6a800}
+
+/* nav */
+.main-nav{display:flex;gap:14px;margin-left:18px;flex:1}
+.main-nav a{font-size:13px;text-decoration:none;color:#666;padding:6px 8px;border-radius:4px}
+.main-nav a.active, .main-nav a:hover{color:var(--red);font-weight:600}
+
+/* small CTA */
+.cta{background:var(--red);color:#fff;padding:8px 12px;border-radius:18px;font-size:13px}
+
+/* hero / pale pink area like screenshot */
+.hero{
+  background:var(--muted);
+  min-height:70vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:30px 18px;
+}
+
+/* login card */
+.login-card{
+  width:360px;
+  background:#fff;
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  padding:18px;
+  border:1px solid var(--card-border);
+  text-align:left;
+}
+.login-card h2{
+  text-align:center;
+  margin:0 0 12px;
+  color:var(--red);
+  font-size:18px;
+}
+
+/* form */
+.login-card label{display:block;font-size:13px;margin-top:10px;color:#444}
+.login-card input[type="email"],
+.login-card input[type="password"]{
+  width:100%;
+  padding:10px 12px;
+  margin-top:6px;
+  border-radius:6px;
+  border:1px solid #dcdcdc;
+  font-size:14px;
+  outline:none;
+}
+.login-card input:focus{box-shadow:0 0 0 3px rgba(216,59,46,0.06);border-color:#d2d2d2}
+
+/* row */
+.row.small{margin-top:10px;display:flex;align-items:center;justify-content:flex-start}
+.showpw{font-size:13px;color:#666}
+.showpw input{margin-right:8px;vertical-align:middle}
+
+/* button */
+.btn-submit{
+  display:block;
+  width:100%;
+  margin-top:14px;
+  padding:10px 12px;
+  background:var(--red);
+  color:#fff;
+  font-weight:600;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:15px;
+}
+.btn-submit:hover{opacity:0.95}
+
+/* message text */
+.msg{font-size:13px;color:#666;margin-top:8px;text-align:center}
+
+/* footer */
+.site-footer{background:#0f2b2b;color:#fff;padding:12px 0;margin-top:18px;text-align:center}
+.site-footer .container{font-size:13px}
+
+/* responsive */
+@media (max-width:420px){
+  .login-card{width:92%}
+  .main-nav{display:none}
+  .logo{font-size:18px}
+}

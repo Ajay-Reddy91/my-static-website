@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* layout: keep header styles from styles.css; page content below */
+    .page-wrap { display:flex; gap:18px; padding:20px 18px; background:#fdf6f6; min-height: calc(100vh - 64px); }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: #f3f3f3;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .sidebar h2 { font-size:14px; margin:0 0 10px; color:#333; font-weight:700; }
+    .sidebar a { display:block; padding:10px; margin:8px 0; background:#fff; text-decoration:none; color:#333; border-radius:6px; border:1px solid #e6e6e6; }
+    .sidebar a:hover { background:#d83b2e; color:#fff; }
+
+    /* Main content */
+    .main-content { flex:1; }
+    .main-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .main-header h1 { margin:0; font-size:22px; text-align:center; color:#222; flex:1; }
+    .add-btn {
+      background:#2dce89; color:#fff; padding:8px 14px; border-radius:6px; text-decoration:none; font-weight:600;
+    }
+
+    /* Table */
+    .card { background:#fff; border-radius:8px; padding:8px; box-shadow:0 6px 14px rgba(0,0,0,0.06); }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    table th, table td { padding:8px 10px; border:1px solid #eee; vertical-align:top; font-size:13px; text-align:left; }
+    table th { background:#fafafa; font-weight:700; }
+    table img { max-width:84px; height:auto; border-radius:4px; display:block; }
+
+    /* Modal overlay */
+    .modal-overlay { position:fixed; inset:0; background: rgba(0,0,0,0.45); display:none; align-items:center; justify-content:center; z-index:9999; }
+    .modal { width:720px; max-width:95%; background:#fff; border-radius:8px; overflow:hidden; }
+    .modal-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #eee; }
+    .modal-body { padding:14px 16px; max-height:70vh; overflow:auto; }
+    .modal-footer { padding:12px 16px; border-top:1px solid #eee; display:flex; gap:8px; justify-content:flex-end; }
+
+    .form-row { margin-bottom:12px; }
+    .form-row label { display:block; font-size:13px; margin-bottom:6px; color:#444; }
+    .form-row input[type="text"], .form-row input[type="file"], .form-row textarea { width:100%; padding:8px 10px; border-radius:6px; border:1px solid #ddd; font-size:14px; }
+    .form-row textarea { min-height:70px; resize:vertical; }
+
+    /* editor toolbar */
+    .editor-toolbar { display:flex; gap:6px; margin-bottom:8px; }
+    .editor-toolbar button { padding:6px 8px; border-radius:6px; border:1px solid #ddd; background:#fafafa; cursor:pointer; }
+    .editor { min-height:140px; padding:10px; border-radius:6px; border:1px solid #ddd; background:#fff; overflow:auto; }
+
+    .btn-grey { background:#f0f0f0; color:#333; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+    .btn-primary { background:#d83b2e; color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; }
+
+    .img-preview { width:84px; height:56px; object-fit:cover; border-radius:4px; border:1px solid #ddd; display:inline-block; }
+  </style>
+</head>
+<body>
+  <!-- Top header (keeps look consistent with rest of site) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="logo">TIME <span>KIDS</span></div>
+      <nav class="main-nav">
+        <a href="index.html">HOME</a>
+        <a href="#">ABOUT US</a>
+        <a href="#">PROGRAMS</a>
+        <a href="#">CURRICULUM</a>
+        <a href="#">MEDIA</a>
+        <a href="blog.html" class="active">BLOG</a>
+        <a href="#">CONTACT US</a>
+      </nav>
+      <div class="cta" id="logoutBtnTop">🔴 Sign Out</div>
+    </div>
+  </header>
+
+  <div class="page-wrap container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2>Admin Dashboard [TIMEKIDS]</h2>
+      <a href="#">Mailcontacts</a>
+      <a href="#">Admissioncontacts</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </div>
+
+    <!-- Main -->
+    <div class="main-content">
+      <div class="main-header">
+        <h1>Blogs</h1>
+        <a href="#" class="add-btn" id="openAddBlog">Add blog</a>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px">ID</th>
+              <th style="width:100px">blogimage</th>
+              <th style="width:260px">Title</th>
+              <th style="width:260px">blogshort</th>
+              <th>blogcontent</th>
+              <th style="width:100px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="blogsTableBody">
+            <!-- rows inserted by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Blog Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <strong>Add Blog</strong>
+        <button class="btn-grey" id="closeModalBtn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-row">
+          <label>Blog Image</label>
+          <input type="file" accept="image/*" id="blogImageInput">
+          <div style="margin-top:8px;">
+            <img id="blogImagePreview" class="img-preview" src="https://via.placeholder.com/84x56?text=Preview" alt="preview">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Title</label>
+          <input type="text" id="blogTitle" placeholder="Enter title">
+        </div>
+
+        <div class="form-row">
+          <label>Short Description</label>
+          <textarea id="blogShort" placeholder="Enter blog short content"></textarea>
+        </div>
+
+        <div class="form-row">
+          <label>Blog Content</label>
+
+          <div class="editor-toolbar">
+            <button type="button" data-cmd="bold"><b>B</b></button>
+            <button type="button" data-cmd="italic"><i>I</i></button>
+            <button type="button" data-cmd="underline"><u>U</u></button>
+            <button type="button" data-cmd="insertUnorderedList">• List</button>
+            <button type="button" data-cmd="insertOrderedList">1. List</button>
+            <button type="button" id="insertLinkBtn">link</button>
+            <button type="button" id="insertImageBtn">image</button>
+            <input type="file" id="editorImageInput" accept="image/*" style="display:none;">
+          </div>
+
+          <div id="blogContent" class="editor" contenteditable="true" data-placeholder="Enter full content"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-grey" id="closeModalBtn2">Close</button>
+        <button class="btn-primary" id="submitBlog">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Simple helper: get blogs array from localStorage
+    const STORAGE_KEY = 'timekids_blogs';
+
+    function getBlogs(){
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch(e) {
+        console.error(e);
+        return [];
+      }
+    }
+    function setBlogs(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+    // Elements
+    const modalOverlay = document.getElementById('modalOverlay');
+    const openAddBlog = document.getElementById('openAddBlog');
+    const closeModalBtns = [document.getElementById('closeModalBtn'), document.getElementById('closeModalBtn2')];
+    const blogImageInput = document.getElementById('blogImageInput');
+    const blogImagePreview = document.getElementById('blogImagePreview');
+    const blogTitle = document.getElementById('blogTitle');
+    const blogShort = document.getElementById('blogShort');
+    const blogContent = document.getElementById('blogContent');
+    const submitBlog = document.getElementById('submitBlog');
+    const blogsTableBody = document.getElementById('blogsTableBody');
+    const editorImageInput = document.getElementById('editorImageInput');
+
+    // Open / close modal
+    openAddBlog.addEventListener('click', (e)=>{ e.preventDefault(); openModal(); });
+    closeModalBtns.forEach(btn => btn.addEventListener('click', closeModal));
+    modalOverlay.addEventListener('click', (e)=>{ if(e.target === modalOverlay) closeModal(); });
+
+    function openModal(){
+      modalOverlay.style.display = 'flex';
+      // clear fields
+      blogImageInput.value = '';
+      blogImagePreview.src = 'https://via.placeholder.com/84x56?text=Preview';
+      blogTitle.value = '';
+      blogShort.value = '';
+      blogContent.innerHTML = '';
+    }
+    function closeModal(){
+      modalOverlay.style.display = 'none';
+    }
+
+    // Image preview for featured image
+    blogImageInput.addEventListener('change', function(){
+      const file = this.files[0];
+      if(!file) { blogImagePreview.src = 'https://via.placeholder.com/84x56?text=Preview'; return; }
+      const reader = new FileReader();
+      reader.onload = e => blogImagePreview.src = e.target.result;
+      reader.readAsDataURL(file);
+    });
+
+    // Editor toolbar actions
+    document.querySelectorAll('.editor-toolbar [data-cmd]').forEach(btn=>{
+      btn.addEventListener('click', ()=> {
+        const cmd = btn.getAttribute('data-cmd');
+        document.execCommand(cmd, false, null);
+        blogContent.focus();
+      });
+    });
+
+    // Insert link
+    document.getElementById('insertLinkBtn').addEventListener('click', ()=>{
+      const url = prompt('Enter URL (include http:// or https://)');
+      if(url) document.execCommand('createLink', false, url);
+    });
+
+    // Insert image into content editor (opens hidden file input)
+    document.getElementById('insertImageBtn').addEventListener('click', ()=>{
+      editorImageInput.click();
+    });
+    editorImageInput.addEventListener('change', function(){
+      const f = this.files[0];
+      if(!f) return;
+      const r = new FileReader();
+      r.onload = e => {
+        // insert image at cursor
+        document.execCommand('insertImage', false, e.target.result);
+      }
+      r.readAsDataURL(f);
+      // reset
+      this.value = '';
+    });
+
+    // Render table
+    function renderTable(){
+      const blogs = getBlogs();
+      if(!blogs.length) {
+        blogsTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#666;padding:20px">No blog posts yet.</td></tr>';
+        return;
+      }
+      blogsTableBody.innerHTML = '';
+      blogs.slice().reverse().forEach((b, idx) => { // newest first
+        const tr = document.createElement('tr');
+
+        const idTd = document.createElement('td'); idTd.textContent = b.id;
+        const imgTd = document.createElement('td'); const img = document.createElement('img'); img.src = b.image || 'https://via.placeholder.com/84x56?text=No+Image'; imgTd.appendChild(img);
+        const titleTd = document.createElement('td'); titleTd.textContent = b.title;
+        const shortTd = document.createElement('td'); shortTd.textContent = b.short;
+        const contentTd = document.createElement('td'); contentTd.innerHTML = b.content.length>400 ? b.content.slice(0,400) + '...' : b.content;
+        const actionsTd = document.createElement('td');
+        actionsTd.innerHTML = `<button class="btn-grey" data-id="${b.id}" data-action="edit">Edit</button>
+                               <button class="btn-grey" data-id="${b.id}" data-action="delete">Delete</button>
+                               <br><a href="blog.html" style="display:inline-block;margin-top:6px;" class="add-btn">View on site</a>`;
+
+        tr.appendChild(idTd);
+        tr.appendChild(imgTd);
+        tr.appendChild(titleTd);
+        tr.appendChild(shortTd);
+        tr.appendChild(contentTd);
+        tr.appendChild(actionsTd);
+
+        blogsTableBody.appendChild(tr);
+      });
+    }
+
+    // handle action clicks (edit/delete)
+    blogsTableBody.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const id = btn.getAttribute('data-id');
+      const action = btn.getAttribute('data-action');
+      if(action === 'delete'){
+        if(confirm('Delete this blog post?')) {
+          const arr = getBlogs().filter(x=> String(x.id) !== String(id));
+          setBlogs(arr);
+          renderTable();
+        }
+      } else if(action === 'edit'){
+        // simple edit: find blog and open modal with values
+        const arr = getBlogs();
+        const b = arr.find(x => String(x.id) === String(id));
+        if(!b) return alert('Blog not found');
+        openModal();
+        blogTitle.value = b.title;
+        blogShort.value = b.short;
+        blogContent.innerHTML = b.content;
+        blogImagePreview.src = b.image || 'https://via.placeholder.com/84x56?text=Preview';
+        // on submit, replace existing id instead of creating new; we set a hidden attribute
+        submitBlog.dataset.editingId = id;
+      }
+    });
+
+    // Submit blog
+    submitBlog.addEventListener('click', async ()=>{
+      submitBlog.disabled = true;
+      submitBlog.textContent = 'Saving...';
+      try {
+        const title = blogTitle.value.trim();
+        const short = blogShort.value.trim();
+        const content = blogContent.innerHTML.trim();
+
+        if(!title){
+          alert('Please enter a title');
+          return;
+        }
+
+        // get featured image if any
+        const file = blogImageInput.files[0];
+        const readImageAsDataURL = (file) => new Promise((resolve)=>{
+          if(!file) return resolve('');
+          const r = new FileReader();
+          r.onload = e => resolve(e.target.result);
+          r.readAsDataURL(file);
+        });
+        const imageData = await readImageAsDataURL(file);
+
+        const blogs = getBlogs();
+
+        // either add new or edit existing
+        const editingId = submitBlog.dataset.editingId;
+        if(editingId){
+          // update existing
+          const idx = blogs.findIndex(x => String(x.id) === String(editingId));
+          if(idx > -1){
+            blogs[idx].title = title;
+            blogs[idx].short = short;
+            blogs[idx].content = content;
+            // only replace image if a new file selected (file chosen)
+            if(imageData) blogs[idx].image = imageData;
+            setBlogs(blogs);
+            delete submitBlog.dataset.editingId;
+          }
+        } else {
+          const newBlog = {
+            id: Date.now().toString().slice(-6),
+            image: imageData || '',
+            title,
+            short,
+            content
+          };
+          blogs.push(newBlog);
+          setBlogs(blogs);
+        }
+
+        renderTable();
+        closeModal();
+      } catch(err) {
+        console.error(err);
+        alert('Failed to save blog. See console.');
+      } finally {
+        submitBlog.disabled = false;
+        submitBlog.textContent = 'Submit';
+      }
+    });
+
+    // initial render
+    renderTable();
+
+    // logout actions
+    document.getElementById('logoutBtn').addEventListener('click', ()=> {
+      if(confirm('Sign out?')) window.location.href = 'index.html';
+    });
+    document.getElementById('logoutBtnTop').addEventListener('click', ()=> {
+      if(confirm('Sign out?')) window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>
